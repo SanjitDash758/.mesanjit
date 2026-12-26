@@ -10,47 +10,78 @@ export default function TableOfContents({ items }: { items: TocItem[] }) {
   const [active, setActive] = useState<string>(items[0]?.id ?? "");
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(e.target.id);
-        });
-      },
-      { rootMargin: "-30% 0px -60% 0px", threshold: 0 }
-    );
+    if (items.length === 0) return;
 
-    items.forEach((it) => {
-      const el = document.getElementById(it.id);
-      if (el) observer.observe(el);
-    });
+    const getElements = () =>
+      items
+        .map((it) => ({ id: it.id, el: document.getElementById(it.id) }))
+        .filter((x): x is { id: string; el: HTMLElement } => x.el !== null);
 
-    return () => observer.disconnect();
+    const update = () => {
+      const elements = getElements();
+      if (elements.length === 0) return;
+
+      const triggerY = window.innerHeight * 0.28;
+      let current = elements[0].id;
+      for (const { id, el } of elements) {
+        const top = el.getBoundingClientRect().top;
+        if (top <= triggerY) current = id;
+      }
+      setActive(current);
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [items]);
 
   if (items.length === 0) return null;
 
   return (
-    <nav aria-label="Table of contents" className="sticky top-24">
-      <div className="text-[10px] tracking-widest text-muted">
-        ON THIS PAGE
+    <nav
+      aria-label="Table of contents"
+      className="sticky top-24 overflow-hidden rounded-md border border-border bg-panel/70 backdrop-blur-sm"
+    >
+      <div className="flex items-center justify-between border-b border-border bg-bg/80 px-3.5 py-2 text-[10px] uppercase tracking-widest text-muted">
+        <span>$ toc</span>
+        <span className="tabular-nums">
+          {String(items.length).padStart(2, "0")}
+        </span>
       </div>
-      <ul className="mt-3 space-y-2 border-l border-border/60">
-        {items.map((it) => {
+
+      <ul className="divide-y divide-border/40 py-1">
+        {items.map((it, idx) => {
           const isActive = active === it.id;
           return (
             <li key={it.id} className="relative">
               {isActive && (
-                <span className="absolute -left-px top-0 h-full w-px bg-accent" />
+                <span
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 w-[2px] bg-accent"
+                />
               )}
               <a
                 href={`#${it.id}`}
-                className={`block pl-4 text-xs transition-colors ${
+                aria-current={isActive ? "location" : undefined}
+                className={`flex items-start gap-2 px-3.5 py-2 text-[11px] leading-snug transition-colors ${
                   isActive
-                    ? "text-accent"
-                    : "text-muted hover:text-fg"
+                    ? "bg-accent/[0.06] text-accent"
+                    : "text-muted hover:bg-bg/50 hover:text-fg"
                 }`}
               >
-                {it.label}
+                <span
+                  className={`shrink-0 text-[10px] tabular-nums ${
+                    isActive ? "text-accent" : "text-border"
+                  }`}
+                >
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <span className="min-w-0 break-words">{it.label}</span>
               </a>
             </li>
           );

@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import { profile } from "@/lib/content";
 import { Github, Linkedin, Twitter } from "./BrandIcons";
-import { Mail, ExternalLink, ArrowUp } from "lucide-react";
+import { ExternalLink, ArrowUp } from "lucide-react";
 
 const links = [
   { label: "GitHub", href: profile.socials.github, Icon: Github },
@@ -22,8 +22,8 @@ export default function Contact() {
           Have a problem worth solving?
         </h2>
         <p className="mt-2 max-w-xl text-sm text-fg/70">
-          Backend systems, automation, or agentic software — if you're building
-          something interesting, I'd like to hear about it.
+          Backend systems, automation, or agentic software — if you&apos;re building
+          something interesting, I&apos;d like to hear about it.
         </p>
       </div>
 
@@ -109,13 +109,14 @@ export default function Contact() {
             {/* <span className="text-border">/</span>
             <span>{profile.stack.slice(0, 3).join(" · ")}</span> */}
             <span className="text-border">/</span>
-            <a
-              href="#top"
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               className="inline-flex items-center gap-1 transition-colors hover:text-accent"
             >
               Back to top
               <ArrowUp size={10} />
-            </a>
+            </button>
           </div>
         </div>
       </footer>

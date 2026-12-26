@@ -1,0 +1,75 @@
+---
+title: "Designing a Backend Before Writing Code"
+subtitle: "Why the most expensive mistakes in software happen before the first commit"
+date: "2026-09-24"
+source: "Substack"
+sourceUrl: "https://mesanjit.substack.com/"
+tags: ["Systems", "Architecture", "Backend"]
+readingTime: "5 min read"
+cover: "/writing/designing-backend-cover.jpg"
+coverAlt: "Isometric architectural blueprint of a backend system connecting gateway, queue, worker, and database nodes"
+summary: "A walk-through of how I approach the design phase: what to decide before opening an editor, which constraints matter, and why writing code too early usually costs more than it saves."
+lead: "Most of the difficulty in backend engineering is not in writing the code. It's in deciding what the code should do — and what it should refuse to do."
+---
+
+Most of the difficulty in backend engineering is not in writing the code. It's in deciding what the code should do, and what it should refuse to do.
+
+This post walks through the design phase the way I actually run it: what gets decided before I open an editor, which constraints matter most, and why typing too early tends to cost more than it saves.
+
+<Pillar n={1} title="Why design first">
+When you start typing before you've understood the problem, you end up solving the wrong problem — twice. Once when you build it, again when you discover the mismatch.
+
+Design is not about drawing diagrams. It's about making decisions explicit so you can disagree with them.
+
+The three questions I always answer first:
+
+- What is the actual constraint? Latency, cost, team size, or something else?
+- What breaks first? A system that handles the common case well but fails catastrophically on edges is worse than one that fails gracefully everywhere.
+- What can I remove? Every dependency is a liability. Every abstraction costs something.
+</Pillar>
+
+<Pillar n={2} title="Boundaries before features">
+The second thing I do is draw the boundaries: where does state live, who owns it, and how does it move?
+
+A useful exercise: describe the system as data flowing between stores and services. If you can't, you don't understand it yet.
+
+<Diagram>{`Client ──► API ──► Database
+              │
+              └─► Queue ──► Worker ──► Database`}</Diagram>
+
+Once the data flow is clear, the API surface almost writes itself. If it doesn't, the design is wrong, not the surface.
+</Pillar>
+
+<Pillar n={3} title="A note on abstraction">
+Abstractions are useful when they hide a detail you don't need and expose one you do. They're harmful when they hide a detail you do need.
+
+The best abstraction is the one you can throw away without rewriting everything around it.
+</Pillar>
+
+<StatCallout
+  items={[
+    { label: "Design time before first commit", value: "~3h" },
+    { label: "Redesigns avoided per project", value: "1–2" },
+    { label: "Dependencies removed in review", value: "~30%" },
+  ]}
+/>
+
+<Callout title="Try this before your next feature">
+Write the data flow first — boxes and arrows, no code. If you can't draw it, the design isn't ready. If you can, the API surface usually falls out of the diagram on its own.
+</Callout>
+
+{/* Optional figure — drop an image in public/writing/ and swap the src.
+<Figure
+  src="/writing/design-before-code.png"
+  alt="Data flow diagram from client through API to database and worker"
+  caption="The data-flow sketch that preceded the first commit."
+/>
+*/}
+
+<Pillar n={4} title="Closing">
+Design is cheap. Redesign is expensive. That asymmetry is the entire argument for spending a few hours thinking before you open an editor.
+</Pillar>
+
+<Acknowledgements>
+Thanks to everyone who reviewed early drafts and pushed back on the design assumptions. Any remaining mistakes are mine.
+</Acknowledgements>

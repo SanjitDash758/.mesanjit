@@ -2,6 +2,8 @@ import { ThemeProvider } from "@teispace/next-themes";
 import { getTheme } from "@teispace/next-themes/server";
 import type { Metadata } from "next";
 import { JetBrains_Mono, Inter } from "next/font/google";
+import Navbar from "@/components/Navbar";
+import Contact from "@/components/Contact";
 import "./globals.css";
 
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
@@ -38,7 +40,9 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <Navbar />
           {children}
+          <Contact />
         </ThemeProvider>
       </body>
     </html>

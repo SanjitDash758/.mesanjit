@@ -52,12 +52,12 @@ export default function Hero() {
           </div>
         </motion.div>
 
-        {/* RIGHT — animated flow */}
+        {/* RIGHT — animated pipeline */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="relative h-[520px]"
+          className="relative min-h-[600px]"
         >
           <HeroFlow />
         </motion.div>

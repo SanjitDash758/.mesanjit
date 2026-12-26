@@ -48,7 +48,7 @@ export default function TechStack() {
   const items = [...stack, ...stack];
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-16">
+    <section id="techstack" className="mx-auto max-w-6xl px-6 py-16">
       <div className="mb-6 text-center text-xs text-muted">
         <span className="text-accent">$</span> ls stack/
       </div>

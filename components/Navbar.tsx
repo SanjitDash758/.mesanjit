@@ -1,42 +1,64 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import ThemeToggle from "./ThemeToggle";
 
 const sections = [
   { id: "top", label: "~/" },
-  { id: "flow", label: "flow" },
+  { id: "experience", label: "work" },
   { id: "work", label: "projects" },
+  { id: "techstack", label: "stack" },
+  { id: "flow", label: "flow" },
   { id: "writing", label: "blog" },
   { id: "notes", label: "notes" },
   { id: "contact", label: "contact" },
 ];
+  
 
 export default function Navbar() {
-  const [active, setActive] = useState("top");
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === "/";
+  const isWriting = pathname === "/writing" || pathname.startsWith("/writing/");
+
+  const [homeActive, setHomeActive] = useState("top");
+  const [contactVisible, setContactVisible] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  const active = isHome
+    ? homeActive
+    : contactVisible
+      ? "contact"
+      : isWriting
+        ? "writing"
+        : "top";
+
   useEffect(() => {
-    // If we're near the top of the page, force the active item to "top".
     const onScroll = () => {
       setScrolled(window.scrollY > 8);
-      if (window.scrollY < 80) setActive("top");
+      if (isHome && window.scrollY < 80) setHomeActive("top");
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    // Otherwise, use IntersectionObserver to track the current section.
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
-          if (e.isIntersecting) setActive(e.target.id);
+          if (e.target.id === "contact") {
+            setContactVisible(e.isIntersecting);
+          }
+          if (isHome && e.isIntersecting) {
+            setHomeActive(e.target.id);
+          }
         });
       },
       { rootMargin: "-40% 0px -55% 0px", threshold: 0 },
     );
 
-    sections.forEach((s) => {
-      const el = document.getElementById(s.id);
+    const targets = isHome ? sections.map((s) => s.id) : ["contact"];
+    targets.forEach((id) => {
+      const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
 
@@ -44,12 +66,46 @@ export default function Navbar() {
       observer.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
-  }, []);
+  }, [isHome, pathname]);
 
   function go(id: string) {
+  if (isHome) {
     const el = document.getElementById(id);
-    if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setHomeActive(id);
+      return;
+    }
+  }
+
+  if (id === "contact") {
+    const el = document.getElementById("contact");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+  }
+
+  if (id === "writing") {
+    router.push("/writing");
+  } else if (id === "top") {
+    router.push("/");
+  } else {
+    router.push(`/#${id}`);
+  }
+}
+
+  function handleBrandClick() {
+    if (isHome) {
+      const el = document.getElementById("top");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      router.push("/");
+    }
   }
 
   return (
@@ -61,11 +117,11 @@ export default function Navbar() {
       }`}
     >
       <nav className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-6 py-3">
-        {/* Brand — clicking still scrolls to top, but is no longer part of the pill list */}
+        {/* Brand */}
         <button
-          onClick={() => go("top")}
+          onClick={handleBrandClick}
           className="group flex items-center gap-2 text-xs"
-          aria-label="Scroll to top"
+          aria-label="Go to top / home"
         >
           <span className="text-accent">$</span>
           <span className="text-fg/80 group-hover:text-fg">sanjit</span>
@@ -76,7 +132,7 @@ export default function Navbar() {
           />
         </button>
 
-        {/* Section links — now includes ~/ so the pill can slide to it */}
+        {/* Section links */}
         <ul className="flex items-center gap-1 rounded-full border border-border bg-panel/70 p-1 backdrop-blur-sm">
           {sections.map((s) => {
             const isActive = active === s.id;
